@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     BookOpen,
     Folder,
+    HandCoins,
     LayoutGrid,
     QrCode,
     Store,
@@ -48,6 +49,7 @@ import { dashboard } from '@/routes';
 import { index as employees } from '@/routes/employees';
 import { edit as establishment } from '@/routes/establishment';
 import { index as qrCodes } from '@/routes/qr-codes';
+import { index as tips } from '@/routes/tips';
 import type { BreadcrumbItem, NavItem } from '@/types';
 
 type Props = {
@@ -70,6 +72,11 @@ const mainNavItems: NavItem[] = [
         title: 'Tableau de bord',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Pourboires',
+        href: tips(),
+        icon: HandCoins,
     },
     {
         title: 'Employés',

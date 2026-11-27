@@ -29,4 +29,20 @@ class TipFactory extends Factory
             'status' => TipStatus::Pending,
         ];
     }
+
+    public function withCheckoutSession(): static
+    {
+        return $this->state(fn () => [
+            'stripe_checkout_session_id' => 'cs_test_'.fake()->unique()->bothify('????????????'),
+        ]);
+    }
+
+    public function paid(): static
+    {
+        return $this->withCheckoutSession()->state(fn () => [
+            'status' => TipStatus::Paid,
+            'stripe_payment_intent_id' => 'pi_test_'.fake()->unique()->bothify('????????????'),
+            'paid_at' => now(),
+        ]);
+    }
 }

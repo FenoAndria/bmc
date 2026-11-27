@@ -18,9 +18,7 @@ const props = defineProps<{
 const MESSAGE_MAX = 280;
 
 const page = usePage();
-const recordedTip = computed(
-    () => page.flash.tip as { amount: number } | undefined,
-);
+const paymentError = computed(() => page.props.errors.payment);
 
 const choice = ref<number | 'custom'>(props.presetAmounts[1]);
 const customAmount = ref('');
@@ -66,14 +64,8 @@ function submit() {
 
     form.amount = amount.value;
 
-    form.post(TipController.store.url(props.token), {
-        preserveScroll: true,
-        onSuccess: () => {
-            form.reset();
-            choice.value = props.presetAmounts[1];
-            customAmount.value = '';
-        },
-    });
+    // On success the server answers with an external redirect to Stripe Checkout.
+    form.post(TipController.store.url(props.token), { preserveScroll: true });
 }
 
 const optionClass =
@@ -106,12 +98,11 @@ const idleClass =
             </header>
 
             <div
-                v-if="recordedTip"
-                role="status"
-                class="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-100"
+                v-if="paymentError"
+                role="alert"
+                class="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900 dark:border-red-800 dark:bg-red-950/50 dark:text-red-100"
             >
-                Pourboire de {{ formatEuros(recordedTip.amount) }} enregistré.
-                Le paiement par carte sera bientôt disponible.
+                {{ paymentError }}
             </div>
 
             <form
@@ -359,7 +350,9 @@ const idleClass =
                     :disabled="!amountIsValid || form.processing"
                     class="h-14 w-full rounded-xl bg-amber-700 text-lg font-semibold text-white transition-colors hover:bg-amber-800 focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-600 dark:focus-visible:ring-offset-stone-950 dark:disabled:bg-stone-800 dark:disabled:text-stone-400"
                 >
-                    <template v-if="form.processing">Envoi…</template>
+                    <template v-if="form.processing">
+                        Redirection vers le paiement…
+                    </template>
                     <template v-else-if="amountIsValid && amount !== null">
                         Laisser {{ formatEuros(amount) }}
                     </template>

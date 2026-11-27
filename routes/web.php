@@ -3,6 +3,7 @@
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EstablishmentController;
 use App\Http\Controllers\QrCodeController;
+use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\TipController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,10 @@ Route::get('t/{token}', [TipController::class, 'create'])->name('tips.create');
 Route::post('t/{token}', [TipController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('tips.store');
+Route::get('t/{token}/annule', [TipController::class, 'cancelled'])->name('tips.cancelled');
+Route::get('merci', [TipController::class, 'success'])->name('tips.success');
+
+Route::post('stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');

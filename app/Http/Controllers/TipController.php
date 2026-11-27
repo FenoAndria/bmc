@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TipStatus;
 use App\Models\QrCode;
-use Illuminate\Http\RedirectResponse;
+use App\Models\Tip;
+use App\Services\TipCheckout;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+use Stripe\Exception\ApiErrorException;
 use Symfony\Component\HttpFoundation\Response;
 
 class TipController extends Controller
@@ -23,9 +26,7 @@ class TipController extends Controller
         $qrCode = $this->findActiveQrCode($token);
 
         if (! $qrCode) {
-            return Inertia::render('tip/Unavailable')
-                ->toResponse($request)
-                ->setStatusCode(404);
+            return $this->unavailable($request);
         }
 
         $establishment = $qrCode->establishment;
@@ -44,7 +45,7 @@ class TipController extends Controller
         ])->toResponse($request);
     }
 
-    public function store(Request $request, string $token): RedirectResponse
+    public function store(Request $request, string $token, TipCheckout $checkout): Response
     {
         $qrCode = $this->findActiveQrCode($token);
 
@@ -72,10 +73,64 @@ class TipController extends Controller
             'currency' => 'eur',
         ]);
 
-        // Step 4 replaces this with a redirect to Stripe Checkout.
-        Inertia::flash('tip', ['amount' => $tip->amount]);
+        try {
+            $session = $checkout->createSession($tip);
+        } catch (ApiErrorException $exception) {
+            report($exception);
+            $tip->transitionTo(TipStatus::Failed);
 
-        return to_route('tips.create', $qrCode->token);
+            return back()->withErrors([
+                'payment' => 'Le paiement est momentanément indisponible. Réessayez dans un instant.',
+            ]);
+        }
+
+        $tip->forceFill(['stripe_checkout_session_id' => $session->id])->save();
+
+        return Inertia::location($session->url);
+    }
+
+    /**
+     * Landing page after Checkout. It only displays the tip status:
+     * the webhook is what marks the tip as paid.
+     */
+    public function success(Request $request): Response
+    {
+        $sessionId = $request->string('session_id')->toString();
+
+        $tip = $sessionId === ''
+            ? null
+            : Tip::query()->where('stripe_checkout_session_id', $sessionId)->first();
+
+        if (! $tip) {
+            return $this->unavailable($request);
+        }
+
+        $tip->load(['establishment', 'employee', 'qrCode']);
+
+        return Inertia::render('tip/Success', [
+            'tip' => [
+                'status' => $tip->status->value,
+                'amount' => $tip->amount,
+                'employee' => $tip->employee?->name,
+            ],
+            'establishment' => $tip->establishment->name,
+            'thankYouMessage' => $tip->establishment->thank_you_message,
+            'token' => $tip->qrCode->is_active ? $tip->qrCode->token : null,
+        ])->toResponse($request);
+    }
+
+    public function cancelled(Request $request, string $token): Response
+    {
+        $qrCode = $this->findActiveQrCode($token);
+
+        if (! $qrCode) {
+            return $this->unavailable($request);
+        }
+
+        return Inertia::render('tip/Cancelled', [
+            'token' => $qrCode->token,
+            'establishment' => $qrCode->establishment->name,
+        ])->toResponse($request);
     }
 
     private function findActiveQrCode(string $token): ?QrCode
@@ -84,5 +139,12 @@ class TipController extends Controller
             ->where('token', $token)
             ->where('is_active', true)
             ->first();
+    }
+
+    private function unavailable(Request $request): Response
+    {
+        return Inertia::render('tip/Unavailable')
+            ->toResponse($request)
+            ->setStatusCode(404);
     }
 }

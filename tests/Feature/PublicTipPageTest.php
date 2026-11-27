@@ -49,8 +49,10 @@ it('shows an unavailable page for an unknown token', function () {
 });
 
 it('creates a pending tip for the common pot', function () {
+    fakeStripeCheckout();
+
     $this->post(tipUrl($this->qrCode), ['amount' => 500])
-        ->assertRedirect(route('tips.create', $this->qrCode->token));
+        ->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_1');
 
     $tip = Tip::sole();
 
@@ -64,6 +66,8 @@ it('creates a pending tip for the common pot', function () {
 });
 
 it('creates a pending tip for an employee with a message and a rating', function () {
+    fakeStripeCheckout();
+
     $employee = Employee::factory()->for($this->establishment)->create();
 
     $this->post(tipUrl($this->qrCode), [
@@ -81,6 +85,8 @@ it('creates a pending tip for an employee with a message and a rating', function
 });
 
 it('ignores a status sent by the browser', function () {
+    fakeStripeCheckout();
+
     $this->post(tipUrl($this->qrCode), ['amount' => 500, 'status' => 'paid']);
 
     expect(Tip::sole()->status)->toBe(TipStatus::Pending);
@@ -100,6 +106,8 @@ it('rejects invalid amounts', function (mixed $amount) {
 ]);
 
 it('accepts the amount limits', function (int $amount) {
+    fakeStripeCheckout();
+
     $this->post(tipUrl($this->qrCode), ['amount' => $amount])
         ->assertSessionHasNoErrors();
 })->with([100, 20000]);
@@ -135,6 +143,8 @@ it('refuses tips on an inactive QR code', function () {
 });
 
 it('rate limits tip creation', function () {
+    fakeStripeCheckout();
+
     foreach (range(1, 10) as $attempt) {
         $this->post(tipUrl($this->qrCode), ['amount' => 500]);
     }

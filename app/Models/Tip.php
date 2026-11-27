@@ -56,6 +56,22 @@ class Tip extends Model
     }
 
     /**
+     * Move the tip to a new status, ignoring any backward or repeated transition.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public function transitionTo(TipStatus $status, array $attributes = []): bool
+    {
+        if (! $this->status->canTransitionTo($status)) {
+            return false;
+        }
+
+        $this->forceFill([...$attributes, 'status' => $status])->save();
+
+        return true;
+    }
+
+    /**
      * @return BelongsTo<Establishment, $this>
      */
     public function establishment(): BelongsTo

@@ -166,3 +166,10 @@ Travailler dans cet ordre. **À la fin de chaque étape, s'arrêter, résumer ce
 - QR code inconnu ou désactivé : même page « QR code non actif », en 404.
 - Création de pourboire limitée à 10 requêtes par minute et par IP.
 - En attendant Stripe, l'envoi du formulaire crée le `Tip` en `pending` puis revient sur la page avec une confirmation temporaire. L'étape 4 la remplace par la redirection vers Checkout.
+- **Étape 4 — révision imposée par les skills Stripe officiels** : la décision « carte uniquement » est abandonnée. `payment_method_types` n'est jamais passé : Stripe affiche les moyens de paiement activés dans le dashboard. Conséquence : les paiements différés sont gérés (`checkout.session.async_payment_succeeded` / `async_payment_failed`) et un `Tip` n'est payé que si `payment_status === 'paid'`.
+- Nouveau statut `failed` (paiement différé refusé, ou erreur de l'API Stripe à la création de la session). Transitions : `pending→paid|expired|failed`, `paid→refunded`.
+- API Stripe `2026-11-18.endive`, `stripe/stripe-php` 23.x, un `StripeClient` unique dans le conteneur. Sessions taguées avec `integration_identifier`. Clé d'idempotence `tip-{id}-checkout`. Expiration à 31 minutes (minimum Stripe 30, plus une marge pour la latence).
+- `charge.refunded` arrivé avant la confirmation du paiement : le webhook répond 500, rien n'est enregistré et Stripe renvoie l'événement plus tard. Si le `payment_intent` n'est pas encore connu, le `Tip` est retrouvé via les metadata du PaymentIntent.
+- Webhook refusé (500) si `STRIPE_WEBHOOK_SECRET` est vide, pour qu'un secret vide ne permette pas de signer de faux événements.
+- Tests : les appels sortants passent par un faux client HTTP branché sur le SDK (`tests/Support/FakeStripeHttpClient.php`), donc aucune requête réseau. Les webhooks de test sont signés comme le fait Stripe.
+- Recommandations Stripe non appliquées en V1 (mode test seulement) : utiliser une clé restreinte `rk_` au lieu de `sk_`, et un sandbox dédié plutôt que le mode test partagé.

@@ -7,6 +7,8 @@ it('allows only forward transitions', function (TipStatus $from, TipStatus $to, 
 })->with([
     'pending to paid' => [TipStatus::Pending, TipStatus::Paid, true],
     'pending to expired' => [TipStatus::Pending, TipStatus::Expired, true],
+    'pending to failed' => [TipStatus::Pending, TipStatus::Failed, true],
+    'failed to paid' => [TipStatus::Failed, TipStatus::Paid, false],
     'paid to refunded' => [TipStatus::Paid, TipStatus::Refunded, true],
     'pending to refunded' => [TipStatus::Pending, TipStatus::Refunded, false],
     'paid to pending' => [TipStatus::Paid, TipStatus::Pending, false],

@@ -48,7 +48,7 @@ class QrCode extends Model
      */
     public function publicUrl(): string
     {
-        return url('/t/'.$this->token);
+        return route('tips.create', $this->token);
     }
 
     /**

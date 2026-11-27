@@ -3,9 +3,15 @@
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EstablishmentController;
 use App\Http\Controllers\QrCodeController;
+use App\Http\Controllers\TipController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
+
+Route::get('t/{token}', [TipController::class, 'create'])->name('tips.create');
+Route::post('t/{token}', [TipController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('tips.store');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');

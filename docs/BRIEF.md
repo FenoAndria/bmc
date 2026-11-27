@@ -161,3 +161,8 @@ Travailler dans cet ordre. **À la fin de chaque étape, s'arrêter, résumer ce
 - PNG de 820×820 px, correction d'erreur niveau M. Aperçu en SVG dans le dashboard.
 - Pas de suppression de QR code (désactivation seulement) ; un employé n'est supprimable que s'il n'a aucun pourboire (vérifié côté serveur, et clé étrangère `restrict` en filet de sécurité).
 - Les tests désactivent Vite (`withoutVite()`) pour ne pas dépendre d'un build front.
+- Étape 3 : le navigateur envoie le montant en centimes (entier). Le serveur le valide (entier entre 100 et 20 000) et ignore tout autre champ (statut, établissement…). Le montant libre accepte « 7 », « 7,5 » ou « 7,50 ».
+- Montant présélectionné : 5 €. Destinataire par défaut : la cagnotte commune. La section « Pour qui ? » est masquée s'il n'y a aucun employé actif.
+- QR code inconnu ou désactivé : même page « QR code non actif », en 404.
+- Création de pourboire limitée à 10 requêtes par minute et par IP.
+- En attendant Stripe, l'envoi du formulaire crée le `Tip` en `pending` puis revient sur la page avec une confirmation temporaire. L'étape 4 la remplace par la redirection vers Checkout.

@@ -30,6 +30,15 @@ it('lists employees with their tip count', function () {
         );
 });
 
+it('counts the tips left to the common pot', function () {
+    $employee = Employee::factory()->for($this->establishment)->create();
+    Tip::factory()->for($this->establishment)->count(2)->create();
+    Tip::factory()->for($this->establishment)->create(['employee_id' => $employee->id]);
+
+    $this->get(route('employees.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('commonPotTipsCount', 2));
+});
+
 it('adds an employee', function () {
     $this->post(route('employees.store'), ['name' => 'Léo'])
         ->assertRedirect(route('employees.index'));

@@ -18,6 +18,7 @@ defineOptions({
 
 defineProps<{
     employees: Employee[];
+    commonPotTipsCount: number;
 }>();
 
 function toggleActive(employee: Employee) {
@@ -68,6 +69,22 @@ function destroy(employee: Employee) {
             </div>
             <InputError :message="errors.name" />
         </Form>
+
+        <div
+            class="flex items-center justify-between gap-4 rounded-lg border bg-muted/40 p-4"
+        >
+            <div>
+                <p class="font-medium">Cagnotte commune</p>
+                <p class="text-sm text-muted-foreground">
+                    Pourboires laissés à toute l’équipe, sans employé choisi.
+                </p>
+            </div>
+            <span class="text-xs whitespace-nowrap text-muted-foreground">
+                {{ commonPotTipsCount }} pourboire{{
+                    commonPotTipsCount > 1 ? 's' : ''
+                }}
+            </span>
+        </div>
 
         <p
             v-if="employees.length === 0"

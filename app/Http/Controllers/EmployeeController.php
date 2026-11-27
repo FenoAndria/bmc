@@ -13,7 +13,9 @@ class EmployeeController extends Controller
 {
     public function index(): Response
     {
-        $employees = Establishment::current()->employees()
+        $establishment = Establishment::current();
+
+        $employees = $establishment->employees()
             ->withCount('tips')
             ->orderByDesc('is_active')
             ->orderBy('name')
@@ -21,6 +23,7 @@ class EmployeeController extends Controller
 
         return Inertia::render('employees/Index', [
             'employees' => $employees,
+            'commonPotTipsCount' => $establishment->tips()->whereNull('employee_id')->count(),
         ]);
     }
 

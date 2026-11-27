@@ -44,6 +44,14 @@ class QrCode extends Model
     }
 
     /**
+     * The public tip page the QR code points to.
+     */
+    public function publicUrl(): string
+    {
+        return url('/t/'.$this->token);
+    }
+
+    /**
      * @return BelongsTo<Establishment, $this>
      */
     public function establishment(): BelongsTo

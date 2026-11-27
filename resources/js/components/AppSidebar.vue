@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { LayoutGrid } from '@lucide/vue';
+import { LayoutGrid, QrCode, Store, Users } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -14,6 +14,9 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as employees } from '@/routes/employees';
+import { edit as establishment } from '@/routes/establishment';
+import { index as qrCodes } from '@/routes/qr-codes';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -21,6 +24,21 @@ const mainNavItems: NavItem[] = [
         title: 'Tableau de bord',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Employés',
+        href: employees(),
+        icon: Users,
+    },
+    {
+        title: 'QR codes',
+        href: qrCodes(),
+        icon: QrCode,
+    },
+    {
+        title: 'Établissement',
+        href: establishment(),
+        icon: Store,
     },
 ];
 </script>

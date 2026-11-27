@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\TipStatus;
 use App\Models\Establishment;
+use App\Models\Tip;
 use Carbon\CarbonInterface;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -39,14 +40,28 @@ class DashboardController extends Controller
             ->toBase()
             ->first();
 
-        $totals = collect($periods)->map(fn ($start, string $key) => [
+        $totals = collect(array_keys($periods))->mapWithKeys(fn (string $key) => [$key => [
             'amount' => (int) $row->{"{$key}_amount"},
             'count' => (int) $row->{"{$key}_count"},
-        ]);
+        ]]);
 
         return Inertia::render('Dashboard', [
             'totals' => $totals,
             'byEmployee' => $this->totalsByEmployee($establishment, $periods['month']),
+            'recent' => $establishment->tips()
+                ->with('employee:id,name')
+                ->where('status', TipStatus::Paid)
+                ->latest('paid_at')
+                ->limit(5)
+                ->get()
+                ->map(fn (Tip $tip) => [
+                    'id' => $tip->id,
+                    'amount' => $tip->amount,
+                    'employee' => $tip->employee?->name,
+                    'message' => $tip->message,
+                    'rating' => $tip->rating,
+                    'paid_at' => $tip->paid_at?->toIso8601String(),
+                ]),
         ]);
     }
 

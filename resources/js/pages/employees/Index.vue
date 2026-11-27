@@ -2,6 +2,7 @@
 import { Form, Head, router } from '@inertiajs/vue3';
 import EmployeeController from '@/actions/App/Http/Controllers/EmployeeController';
 import Heading from '@/components/Heading.vue';
+import RecipientAvatar from '@/components/RecipientAvatar.vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -42,7 +43,7 @@ function destroy(employee: Employee) {
 <template>
     <Head title="Employés" />
 
-    <div class="flex max-w-3xl flex-1 flex-col gap-8 p-4">
+    <div class="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 md:p-6">
         <Heading
             title="Employés"
             description="Les employés actifs peuvent être choisis par les clients au moment du pourboire."
@@ -52,7 +53,7 @@ function destroy(employee: Employee) {
             v-bind="EmployeeController.store.form()"
             reset-on-success
             :options="{ preserveScroll: true }"
-            class="flex flex-col gap-2"
+            class="flex flex-col gap-2 rounded-2xl border bg-card p-4"
             v-slot="{ errors, processing }"
         >
             <Label for="new-employee">Ajouter un employé</Label>
@@ -71,9 +72,10 @@ function destroy(employee: Employee) {
         </Form>
 
         <div
-            class="flex items-center justify-between gap-4 rounded-lg border bg-muted/40 p-4"
+            class="flex items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-4 dark:border-orange-900/60 dark:bg-orange-950/30"
         >
-            <div>
+            <RecipientAvatar :name="null" />
+            <div class="flex-1">
                 <p class="font-medium">Cagnotte commune</p>
                 <p class="text-sm text-muted-foreground">
                     Pourboires laissés à toute l’équipe, sans employé choisi.
@@ -88,18 +90,24 @@ function destroy(employee: Employee) {
 
         <p
             v-if="employees.length === 0"
-            class="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
+            class="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground"
         >
             Aucun employé pour le moment. Les pourboires iront dans la cagnotte
             commune.
         </p>
 
-        <ul v-else class="divide-y rounded-lg border">
+        <ul v-else class="divide-y rounded-2xl border bg-card">
             <li
                 v-for="employee in employees"
                 :key="employee.id"
                 class="flex flex-col gap-3 p-4 sm:flex-row sm:items-start"
+                :class="{ 'bg-muted/40': !employee.is_active }"
             >
+                <RecipientAvatar
+                    :name="employee.name"
+                    class="hidden sm:inline-flex"
+                    :class="{ 'opacity-50': !employee.is_active }"
+                />
                 <Form
                     v-bind="EmployeeController.update.form(employee.id)"
                     :options="{ preserveScroll: true }"
@@ -132,6 +140,10 @@ function destroy(employee: Employee) {
                 <div class="flex items-center gap-2 sm:h-9">
                     <Badge
                         :variant="employee.is_active ? 'secondary' : 'outline'"
+                        :class="{
+                            'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200':
+                                employee.is_active,
+                        }"
                     >
                         {{ employee.is_active ? 'Actif' : 'Inactif' }}
                     </Badge>

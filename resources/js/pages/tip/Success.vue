@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, usePoll } from '@inertiajs/vue3';
-import { CircleCheck, CircleX, Clock } from '@lucide/vue';
+import { CircleX } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import ConfettiBurst from '@/components/ConfettiBurst.vue';
 import { formatEuros } from '@/lib/money';
 import { create } from '@/routes/tips';
 
@@ -51,43 +53,92 @@ const stillPending = computed(
     <Head :title="`Merci · ${establishment}`" />
 
     <main
-        class="flex min-h-svh items-center justify-center bg-stone-50 px-6 py-12 text-stone-900 dark:bg-stone-950 dark:text-stone-100"
+        class="relative flex min-h-svh items-center justify-center overflow-hidden bg-background px-6 py-12 text-foreground"
     >
-        <div class="w-full max-w-sm text-center" aria-live="polite">
+        <div
+            class="relative z-10 w-full max-w-sm text-center"
+            aria-live="polite"
+        >
             <template v-if="tip.status === 'paid'">
-                <CircleCheck
-                    class="mx-auto size-14 text-emerald-600 dark:text-emerald-400"
-                    aria-hidden="true"
-                />
-                <h1 class="mt-4 text-2xl font-semibold tracking-tight">
-                    Merci pour votre pourboire !
-                </h1>
-                <p class="mt-2 text-stone-600 dark:text-stone-400">
-                    {{ formatEuros(tip.amount) }}
-                    <template v-if="tip.employee">
-                        pour {{ tip.employee }}</template
+                <ConfettiBurst />
+
+                <div
+                    class="mx-auto flex size-24 animate-pop-in items-center justify-center rounded-full bg-emerald-500 shadow-[0_10px_30px_-8px] shadow-emerald-500/60"
+                >
+                    <svg
+                        viewBox="0 0 52 52"
+                        class="size-14 text-white"
+                        aria-hidden="true"
                     >
-                    <template v-else> pour toute l’équipe</template>
+                        <path
+                            d="M14 27l8 8 16-17"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="animate-draw-check"
+                        />
+                    </svg>
+                </div>
+
+                <h1
+                    class="mt-6 animate-rise-in text-3xl font-extrabold"
+                    style="animation-delay: 0.5s"
+                >
+                    Merci beaucoup !
+                </h1>
+
+                <p
+                    class="mt-3 animate-rise-in font-display text-5xl font-extrabold text-primary tabular-nums"
+                    style="animation-delay: 0.65s"
+                >
+                    {{ formatEuros(tip.amount) }}
+                </p>
+                <p
+                    class="mt-2 animate-rise-in text-muted-foreground"
+                    style="animation-delay: 0.75s"
+                >
+                    <template v-if="tip.employee"
+                        >pour {{ tip.employee }}</template
+                    >
+                    <template v-else>pour toute l’équipe</template>
                     · {{ establishment }}
                 </p>
-                <blockquote
+
+                <figure
                     v-if="thankYouMessage"
-                    class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-left whitespace-pre-line text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-50"
+                    class="relative mt-8 animate-rise-in rounded-2xl border border-amber-200 bg-amber-50 p-5 text-left text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-50"
+                    style="animation-delay: 0.95s"
                 >
-                    {{ thankYouMessage }}
-                </blockquote>
+                    <span
+                        class="absolute -top-3 left-5 rounded-full bg-amber-300 px-2.5 py-0.5 text-xs font-semibold text-amber-950"
+                        >Un mot de l’équipe</span
+                    >
+                    <blockquote class="whitespace-pre-line">
+                        {{ thankYouMessage }}
+                    </blockquote>
+                </figure>
+
+                <p
+                    class="mt-8 animate-rise-in text-xs text-muted-foreground"
+                    style="animation-delay: 1.1s"
+                >
+                    Vous pouvez fermer cette page.
+                </p>
             </template>
 
             <template v-else-if="tip.status === 'pending'">
-                <Clock
-                    class="mx-auto size-14 text-amber-600 dark:text-amber-400"
-                    :class="{ 'animate-pulse': !stillPending }"
-                    aria-hidden="true"
-                />
-                <h1 class="mt-4 text-2xl font-semibold tracking-tight">
+                <div
+                    class="mx-auto flex size-20 items-center justify-center rounded-full bg-amber-300 text-amber-950"
+                    :class="{ 'animate-coin-float': !stillPending }"
+                >
+                    <AppLogoIcon class="size-12" aria-hidden="true" />
+                </div>
+                <h1 class="mt-6 text-2xl font-bold">
                     Paiement en cours de confirmation
                 </h1>
-                <p class="mt-2 text-stone-600 dark:text-stone-400">
+                <p class="mt-2 text-muted-foreground">
                     <template v-if="!stillPending">
                         Cela ne prend que quelques secondes…
                     </template>
@@ -100,17 +151,18 @@ const stillPending = computed(
             </template>
 
             <template v-else>
-                <CircleX
-                    class="mx-auto size-14 text-stone-500"
-                    aria-hidden="true"
-                />
-                <h1 class="mt-4 text-2xl font-semibold tracking-tight">
+                <div
+                    class="mx-auto flex size-20 items-center justify-center rounded-full bg-muted text-muted-foreground"
+                >
+                    <CircleX class="size-10" aria-hidden="true" />
+                </div>
+                <h1 class="mt-6 text-2xl font-bold">
                     <template v-if="tip.status === 'refunded'"
                         >Pourboire remboursé</template
                     >
                     <template v-else>Le paiement n’a pas abouti</template>
                 </h1>
-                <p class="mt-2 text-stone-600 dark:text-stone-400">
+                <p class="mt-2 text-muted-foreground">
                     <template v-if="tip.status === 'refunded'">
                         Ce pourboire de {{ formatEuros(tip.amount) }} a été
                         remboursé.
@@ -120,7 +172,7 @@ const stillPending = computed(
                 <Link
                     v-if="token && tip.status !== 'refunded'"
                     :href="create(token)"
-                    class="mt-6 inline-flex h-12 items-center justify-center rounded-xl bg-amber-700 px-6 font-semibold text-white hover:bg-amber-800 focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+                    class="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
                     Réessayer
                 </Link>

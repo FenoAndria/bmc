@@ -20,6 +20,16 @@ defineProps<{
     qrCodes: QrCode[];
 }>();
 
+/** A different accent for each card, for a bit of color. */
+const accents = [
+    'bg-amber-300',
+    'bg-emerald-300',
+    'bg-sky-300',
+    'bg-rose-300',
+    'bg-lime-300',
+    'bg-orange-300',
+];
+
 function toggleActive(qrCode: QrCode) {
     router.visit(QrCodeController.update(qrCode.id), {
         data: { is_active: !qrCode.is_active },
@@ -31,7 +41,7 @@ function toggleActive(qrCode: QrCode) {
 <template>
     <Head title="QR codes" />
 
-    <div class="flex max-w-5xl flex-1 flex-col gap-8 p-4">
+    <div class="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-4 md:p-6">
         <Heading
             title="QR codes"
             description="Imprimez un QR code par table ou par comptoir. Un QR code désactivé n’accepte plus de pourboires."
@@ -41,7 +51,7 @@ function toggleActive(qrCode: QrCode) {
             v-bind="QrCodeController.store.form()"
             reset-on-success
             :options="{ preserveScroll: true }"
-            class="flex max-w-xl flex-col gap-2"
+            class="flex flex-col gap-2 rounded-2xl border bg-card p-4"
             v-slot="{ errors, processing }"
         >
             <Label for="new-qr-code">Nouveau QR code</Label>
@@ -61,7 +71,7 @@ function toggleActive(qrCode: QrCode) {
 
         <p
             v-if="qrCodes.length === 0"
-            class="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
+            class="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground"
         >
             Aucun QR code pour le moment. Créez-en un pour commencer à recevoir
             des pourboires.
@@ -69,15 +79,30 @@ function toggleActive(qrCode: QrCode) {
 
         <ul v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <li
-                v-for="qrCode in qrCodes"
+                v-for="(qrCode, index) in qrCodes"
                 :key="qrCode.id"
-                class="flex flex-col gap-4 rounded-lg border p-4"
+                class="relative flex flex-col gap-4 overflow-hidden rounded-2xl border bg-card p-4 pt-6"
                 :class="{ 'bg-muted/40': !qrCode.is_active }"
             >
+                <span
+                    aria-hidden="true"
+                    class="absolute inset-x-0 top-0 h-2"
+                    :class="
+                        qrCode.is_active
+                            ? accents[index % accents.length]
+                            : 'bg-muted'
+                    "
+                />
                 <div class="flex items-center justify-between gap-2">
-                    <h2 class="truncate font-medium">{{ qrCode.label }}</h2>
+                    <h2 class="truncate text-lg font-bold">
+                        {{ qrCode.label }}
+                    </h2>
                     <Badge
                         :variant="qrCode.is_active ? 'secondary' : 'outline'"
+                        :class="{
+                            'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200':
+                                qrCode.is_active,
+                        }"
                     >
                         {{ qrCode.is_active ? 'Actif' : 'Inactif' }}
                     </Badge>
@@ -86,7 +111,7 @@ function toggleActive(qrCode: QrCode) {
                 <img
                     :src="qrCode.preview"
                     :alt="`QR code ${qrCode.label}`"
-                    class="mx-auto aspect-square w-40 rounded bg-white p-2"
+                    class="mx-auto aspect-square w-44 rounded-xl border bg-white p-2"
                     :class="{ 'opacity-40': !qrCode.is_active }"
                 />
 

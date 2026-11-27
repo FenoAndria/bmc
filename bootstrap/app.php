@@ -7,6 +7,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -18,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         // Stripe authenticates its webhooks with a signature, not a CSRF token.
-        $middleware->validateCsrfTokens(except: ['stripe/webhook']);
+        $middleware->preventRequestForgery(except: ['stripe/webhook']);
 
         $middleware->web(append: [
             HandleAppearance::class,
@@ -30,4 +32,25 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Friendly error pages when debug is off (the debug screen stays in local).
+        $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {
+            if (config('app.debug') || $request->is('stripe/webhook')) {
+                return $response;
+            }
+
+            if ($response->getStatusCode() === 419) {
+                Inertia::flash('toast', ['type' => 'warning', 'message' => 'La page a expiré, merci de réessayer.']);
+
+                return back();
+            }
+
+            if (in_array($response->getStatusCode(), [403, 404, 500, 503], true)) {
+                return Inertia::render('ErrorPage', ['status' => $response->getStatusCode()])
+                    ->toResponse($request)
+                    ->setStatusCode($response->getStatusCode());
+            }
+
+            return $response;
+        });
     })->create();

@@ -176,3 +176,12 @@ Travailler dans cet ordre. **À la fin de chaque étape, s'arrêter, résumer ce
 - Étape 5 : les **totaux** (aujourd'hui, semaine, mois) portent sur `paid_at` et ne comptent que les `Tip` `paid`. Le « total par employé » est donné pour le mois en cours et depuis le début, cagnotte commune incluse. Chaque total renvoie vers la liste filtrée correspondante.
 - **Liste** : filtrée sur la date du pourboire (`created_at`), puisque les pourboires non payés n'ont pas de `paid_at`. Période par défaut : ce mois-ci. Périodes : aujourd'hui, cette semaine, ce mois-ci, tout, ou dates personnalisées (bornes incluses). Filtres destinataire (tous, cagnotte commune, employé) et statut. 20 lignes par page.
 - **Remboursement** : bouton visible uniquement sur un `Tip` `paid` ayant un `payment_intent`. Appel `refunds->create` avec la clé d'idempotence `tip-{id}-refund`. Le statut ne change qu'à la réception de `charge.refunded`. En cas de refus de Stripe, un message d'erreur s'affiche et l'exception est signalée.
+- **Étape 6 — identité visuelle** « café chaleureux » : fond crème, barre latérale expresso, accent terracotta, couleurs vives (ambre, menthe, ciel, rose) pour les totaux et les avatars. Pas de dégradé violet ni de glassmorphism. Titres en Bricolage Grotesque, texte en Instrument Sans (Bunny Fonts). Mode sombre décliné en tons expresso. Nouveau logo (une pièce et un cœur) et favicon.
+- Avatar coloré par personne : la couleur est dérivée du nom, donc stable d'une page à l'autre. La cagnotte commune a son propre avatar orange.
+- Page de remerciement animée en CSS pur, sans dépendance : confettis, cercle qui apparaît en rebondissant, coche dessinée, textes en fondu. Tout est désactivé si le visiteur a choisi de réduire les animations.
+- Liste des pourboires en cartes centrées (largeur max. 4xl) au lieu d'un tableau pleine largeur. Périodes sous forme de pastilles.
+- Tableau de bord : ajout des 5 derniers pourboires payés avec leur message, et d'une barre de répartition par destinataire (proportionnelle au meilleur du mois).
+- Page « Établissement » : aperçu en direct du message de remerciement.
+- Pages d'erreur Inertia (403, 404, 500, 503) quand `APP_DEBUG=false`. Erreur 419 : retour à la page avec un message. Le webhook Stripe garde ses réponses brutes.
+- CSRF : `preventRequestForgery(except: ['stripe/webhook'])`, la méthode de Laravel 13 (`validateCsrfTokens` est dépréciée).
+- Captures du README générées avec Chrome headless, piloté via le protocole DevTools (aucune dépendance ajoutée au projet).

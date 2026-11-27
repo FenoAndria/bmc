@@ -41,6 +41,20 @@ it('sums paid tips by calendar day, week starting on Monday, and month', functio
         );
 });
 
+it('shows the five latest paid tips', function () {
+    foreach (range(1, 6) as $day) {
+        paidTip($this->establishment, $day * 100, "2026-11-{$day} 12:00");
+    }
+    paidTip($this->establishment, 9900, '2026-11-17 12:00', ['status' => TipStatus::Refunded]);
+
+    $this->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('recent', 5)
+            ->where('recent.0.amount', 600)
+            ->where('recent.4.amount', 200),
+        );
+});
+
 it('leaves out tips that are not paid', function (TipStatus $status) {
     paidTip($this->establishment, 500, '2026-11-18 09:00', ['status' => $status]);
 

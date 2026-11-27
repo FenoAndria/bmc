@@ -3,6 +3,7 @@ import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { Star } from '@lucide/vue';
 import { computed, nextTick, ref } from 'vue';
 import TipController from '@/actions/App/Http/Controllers/TipController';
+import RecipientAvatar from '@/components/RecipientAvatar.vue';
 import { formatEuros, parseEurosToCents } from '@/lib/money';
 
 const props = defineProps<{
@@ -69,30 +70,42 @@ function submit() {
 }
 
 const optionClass =
-    'flex cursor-pointer items-center justify-center rounded-xl border-2 bg-white text-stone-900 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-amber-600 has-focus-visible:ring-offset-2 dark:bg-stone-900 dark:text-stone-100 dark:has-focus-visible:ring-offset-stone-950';
-const selectedClass =
-    'border-amber-700 bg-amber-50 dark:border-amber-500 dark:bg-amber-950/50';
-const idleClass =
-    'border-stone-200 hover:border-stone-300 dark:border-stone-700 dark:hover:border-stone-600';
+    'flex cursor-pointer items-center justify-center rounded-2xl border-2 bg-card text-card-foreground transition-all has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background';
+const selectedClass = 'border-primary bg-accent shadow-sm';
+const idleClass = 'border-border hover:border-primary/40';
+
+/** Each preset gets its own color when selected, for a bit of fun. */
+const presetColors = [
+    'border-amber-500 bg-amber-100 text-amber-950 dark:bg-amber-900/50 dark:text-amber-50',
+    'border-orange-500 bg-orange-100 text-orange-950 dark:bg-orange-900/50 dark:text-orange-50',
+    'border-emerald-500 bg-emerald-100 text-emerald-950 dark:bg-emerald-900/50 dark:text-emerald-50',
+];
 </script>
 
 <template>
     <Head :title="`Pourboire · ${establishment}`" />
 
-    <div
-        class="min-h-svh bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100"
-    >
+    <div class="min-h-svh bg-background text-foreground">
         <main class="mx-auto flex max-w-md flex-col gap-8 px-4 pt-8 pb-32">
-            <header class="text-center">
-                <p class="text-sm text-stone-600 dark:text-stone-400">
+            <header class="flex flex-col items-center text-center">
+                <span
+                    aria-hidden="true"
+                    class="flex size-16 rotate-[-4deg] items-center justify-center rounded-2xl bg-primary font-display text-3xl font-extrabold text-primary-foreground shadow-[0_8px_0_-2px] shadow-amber-300 dark:shadow-amber-700"
+                    >{{ establishment.charAt(0) }}</span
+                >
+                <p class="mt-4 text-sm text-muted-foreground">
                     Un pourboire pour
                 </p>
-                <h1 class="mt-1 text-2xl font-semibold tracking-tight">
+                <h1 class="mt-0.5 text-3xl font-extrabold">
                     {{ establishment }}
                 </h1>
                 <p
-                    class="mt-3 inline-block rounded-full bg-stone-200/70 px-3 py-1 text-xs font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300"
+                    class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground"
                 >
+                    <span
+                        class="size-1.5 rounded-full bg-emerald-500"
+                        aria-hidden="true"
+                    />
                     {{ label }}
                 </p>
             </header>
@@ -116,12 +129,19 @@ const idleClass =
 
                     <div class="grid grid-cols-3 gap-3">
                         <label
-                            v-for="preset in presetAmounts"
+                            v-for="(preset, index) in presetAmounts"
                             :key="preset"
                             :class="[
                                 optionClass,
-                                'h-16 text-xl font-semibold',
-                                choice === preset ? selectedClass : idleClass,
+                                'h-20 font-display text-2xl font-extrabold',
+                                choice === preset
+                                    ? [
+                                          presetColors[
+                                              index % presetColors.length
+                                          ],
+                                          'scale-[1.03] shadow-sm',
+                                      ]
+                                    : idleClass,
                             ]"
                         >
                             <input
@@ -168,10 +188,10 @@ const idleClass =
                                 placeholder="Ex. 7,50"
                                 aria-describedby="custom-amount-hint"
                                 :aria-invalid="showCustomHint"
-                                class="h-14 w-full rounded-xl border-2 border-stone-200 bg-white pr-10 pl-4 text-xl font-semibold outline-none focus:border-amber-700 dark:border-stone-700 dark:bg-stone-900 dark:focus:border-amber-500"
+                                class="h-14 w-full rounded-2xl border-2 border-border bg-card pr-10 pl-4 font-display text-2xl font-bold outline-none focus:border-primary"
                             />
                             <span
-                                class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-xl text-stone-500"
+                                class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-xl text-muted-foreground"
                                 aria-hidden="true"
                                 >€</span
                             >
@@ -182,7 +202,7 @@ const idleClass =
                             :class="
                                 showCustomHint
                                     ? 'text-red-700 dark:text-red-400'
-                                    : 'text-stone-600 dark:text-stone-400'
+                                    : 'text-muted-foreground'
                             "
                         >
                             Entre {{ formatEuros(minAmount) }} et
@@ -201,8 +221,7 @@ const idleClass =
                 <fieldset v-if="employees.length" class="flex flex-col gap-2">
                     <legend class="mb-3 text-base font-medium">
                         Pour qui ?
-                        <span
-                            class="font-normal text-stone-500 dark:text-stone-400"
+                        <span class="font-normal text-muted-foreground"
                             >(facultatif)</span
                         >
                     </legend>
@@ -210,7 +229,7 @@ const idleClass =
                     <label
                         :class="[
                             optionClass,
-                            'h-12 justify-start px-4',
+                            'h-14 justify-start px-3',
                             form.employee_id === null
                                 ? selectedClass
                                 : idleClass,
@@ -223,6 +242,7 @@ const idleClass =
                             :value="null"
                             class="sr-only"
                         />
+                        <RecipientAvatar :name="null" size="sm" class="mr-3" />
                         Toute l’équipe (cagnotte commune)
                     </label>
                     <label
@@ -230,7 +250,7 @@ const idleClass =
                         :key="employee.id"
                         :class="[
                             optionClass,
-                            'h-12 justify-start px-4',
+                            'h-14 justify-start px-3',
                             form.employee_id === employee.id
                                 ? selectedClass
                                 : idleClass,
@@ -242,6 +262,11 @@ const idleClass =
                             name="employee_id"
                             :value="employee.id"
                             class="sr-only"
+                        />
+                        <RecipientAvatar
+                            :name="employee.name"
+                            size="sm"
+                            class="mr-3"
                         />
                         {{ employee.name }}
                     </label>
@@ -257,8 +282,7 @@ const idleClass =
                 <fieldset class="flex flex-col gap-2">
                     <legend class="mb-3 text-base font-medium">
                         Votre note
-                        <span
-                            class="font-normal text-stone-500 dark:text-stone-400"
+                        <span class="font-normal text-muted-foreground"
                             >(facultatif)</span
                         >
                     </legend>
@@ -267,7 +291,7 @@ const idleClass =
                         <label
                             v-for="value in 5"
                             :key="value"
-                            class="cursor-pointer rounded-lg p-1.5 has-focus-visible:ring-2 has-focus-visible:ring-amber-600"
+                            class="cursor-pointer rounded-lg p-1.5 has-focus-visible:ring-2 has-focus-visible:ring-ring"
                         >
                             <input
                                 v-model="form.rating"
@@ -285,14 +309,14 @@ const idleClass =
                                 :class="
                                     form.rating !== null && value <= form.rating
                                         ? 'fill-amber-500 text-amber-600'
-                                        : 'text-stone-300 dark:text-stone-600'
+                                        : 'text-muted-foreground/40'
                                 "
                             />
                         </label>
                         <button
                             v-if="form.rating !== null"
                             type="button"
-                            class="ml-2 text-sm text-stone-600 underline underline-offset-4 dark:text-stone-400"
+                            class="ml-2 text-sm text-muted-foreground underline underline-offset-4"
                             @click="form.rating = null"
                         >
                             Effacer
@@ -310,8 +334,7 @@ const idleClass =
                 <div class="flex flex-col gap-2">
                     <label for="message" class="text-base font-medium">
                         Un petit mot
-                        <span
-                            class="font-normal text-stone-500 dark:text-stone-400"
+                        <span class="font-normal text-muted-foreground"
                             >(facultatif)</span
                         >
                     </label>
@@ -322,11 +345,11 @@ const idleClass =
                         :maxlength="MESSAGE_MAX"
                         aria-describedby="message-count"
                         placeholder="Merci pour le service !"
-                        class="w-full rounded-xl border-2 border-stone-200 bg-white px-4 py-3 outline-none focus:border-amber-700 dark:border-stone-700 dark:bg-stone-900 dark:focus:border-amber-500"
+                        class="w-full rounded-2xl border-2 border-border bg-card px-4 py-3 outline-none focus:border-primary"
                     />
                     <p
                         id="message-count"
-                        class="text-right text-xs text-stone-500 dark:text-stone-400"
+                        class="text-right text-xs text-muted-foreground"
                     >
                         {{ form.message.length }} / {{ MESSAGE_MAX }}
                     </p>
@@ -341,14 +364,14 @@ const idleClass =
         </main>
 
         <div
-            class="fixed inset-x-0 bottom-0 border-t border-stone-200 bg-stone-50/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur dark:border-stone-800 dark:bg-stone-950/95"
+            class="fixed inset-x-0 bottom-0 border-t bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         >
             <div class="mx-auto max-w-md">
                 <button
                     type="submit"
                     form="tip-form"
                     :disabled="!amountIsValid || form.processing"
-                    class="h-14 w-full rounded-xl bg-amber-700 text-lg font-semibold text-white transition-colors hover:bg-amber-800 focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-600 dark:focus-visible:ring-offset-stone-950 dark:disabled:bg-stone-800 dark:disabled:text-stone-400"
+                    class="h-14 w-full rounded-full bg-primary font-display text-lg font-bold text-primary-foreground shadow-[0_6px_0_-1px] shadow-orange-900/40 transition-all hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
                 >
                     <template v-if="form.processing">
                         Redirection vers le paiement…
@@ -358,9 +381,7 @@ const idleClass =
                     </template>
                     <template v-else>Choisissez un montant</template>
                 </button>
-                <p
-                    class="mt-2 text-center text-xs text-stone-500 dark:text-stone-400"
-                >
+                <p class="mt-2 text-center text-xs text-muted-foreground">
                     Paiement sécurisé par Stripe · mode test, aucun débit réel
                 </p>
             </div>

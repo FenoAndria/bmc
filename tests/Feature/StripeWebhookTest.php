@@ -4,6 +4,7 @@ use App\Enums\TipStatus;
 use App\Models\Establishment;
 use App\Models\StripeEvent;
 use App\Models\Tip;
+use Illuminate\Support\Facades\Log;
 use Tests\Support\FakeStripeHttpClient;
 
 beforeEach(function () {
@@ -53,7 +54,8 @@ it('marks the tip as paid when the checkout session is completed and paid', func
         ->type->toBe('checkout.session.completed');
 });
 
-it('rejects an event with an invalid signature', function () {
+it('rejects and logs an event with an invalid signature', function () {
+    Log::spy();
     $tip = Tip::factory()->for($this->establishment)->withCheckoutSession()->create();
 
     postStripeEvent('checkout.session.completed', checkoutSession($tip), secret: 'whsec_wrong')
@@ -61,6 +63,9 @@ it('rejects an event with an invalid signature', function () {
 
     expect($tip->refresh()->status)->toBe(TipStatus::Pending)
         ->and(StripeEvent::count())->toBe(0);
+    Log::shouldHaveReceived('warning')->once()->withArgs(
+        fn (string $message) => str_contains($message, 'Stripe webhook rejected'),
+    );
 });
 
 it('rejects a request without a signature', function () {

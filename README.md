@@ -97,6 +97,8 @@ MANAGER_PASSWORD=password
 
    La commande affiche un secret `whsec_…` : copiez-le dans `STRIPE_WEBHOOK_SECRET`. Laissez-la tourner pendant vos tests, sinon les pourboires resteront « en attente ».
 
+   Ce secret peut changer d'une session à l'autre. Si un paiement réussi reste « en attente », `stripe listen` affiche `[400]` en face de l'événement et `storage/logs/laravel.log` contient « Stripe webhook rejected » : recopiez le nouveau secret (`stripe listen --print-secret`).
+
 3. Ouvrez la page d'un QR code depuis le menu « QR codes » et payez avec une carte de test :
 
    | Carte | Résultat |

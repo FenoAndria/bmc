@@ -9,6 +9,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Stripe\Charge;
 use Stripe\Checkout\Session;
@@ -35,7 +36,10 @@ class StripeWebhookController extends Controller
                 (string) $request->header('Stripe-Signature'),
                 $secret,
             );
-        } catch (UnexpectedValueException|SignatureVerificationException) {
+        } catch (UnexpectedValueException|SignatureVerificationException $exception) {
+            // Usually a stale STRIPE_WEBHOOK_SECRET: make it visible instead of failing silently.
+            Log::warning('Stripe webhook rejected: invalid payload or signature.', ['error' => $exception->getMessage()]);
+
             return response('Invalid payload or signature.', 400);
         }
 

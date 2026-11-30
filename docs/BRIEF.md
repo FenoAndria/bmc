@@ -155,7 +155,7 @@ Travailler dans cet ordre. **À la fin de chaque étape, s'arrêter, résumer ce
 - Traductions françaises Laravel publiées dans `lang/fr` (via `laravel-lang`, retiré ensuite pour ne pas garder la dépendance).
 - `qr_codes.token` : 32 caractères aléatoires générés à la création du modèle.
 - Clés étrangères des `tips` vers `employees` et `qr_codes` en `restrictOnDelete`.
-- Laravel Boost installé pour Claude Code ; guidelines dans `CLAUDE.md`. Ces fichiers restent ignorés par git (choix par défaut du starter kit).
+- Laravel Boost installé (guidelines et skills pour l’assistant de code) ; ses fichiers restent ignorés par git (choix par défaut du starter kit).
 - Étape 2 : la page « Établissement » (nom, message de remerciement) est faite avec les employés et les QR codes, puisque c'est de la gestion depuis le dashboard.
 - Le QR code encode `APP_URL/t/{token}`. Avec `APP_URL=http://localhost:8000`, un téléphone ne peut pas l'ouvrir : pour tester avec un vrai téléphone, mettre l'IP locale du PC (ou un tunnel) dans `APP_URL`. Le token ne change jamais, même si on renomme le QR code.
 - PNG de 820×820 px, correction d'erreur niveau M. Aperçu en SVG dans le dashboard.

@@ -107,7 +107,7 @@ MANAGER_PASSWORD=password
 
    N'importe quelle date d'expiration future et n'importe quel CVC conviennent.
 
-> Les QR codes encodent `APP_URL`. Pour scanner un QR code avec un vrai téléphone, renseignez l'adresse IP locale de votre ordinateur dans `APP_URL` et lancez `php artisan serve --host=0.0.0.0`.
+> Les QR codes encodent l'adresse avec laquelle vous ouvrez le tableau de bord. Pour les scanner avec un vrai téléphone connecté au même Wi-Fi, lancez `php artisan serve --host=0.0.0.0`, ouvrez le tableau de bord via l'adresse IP locale de votre ordinateur (par exemple `http://192.168.1.20:8000`), puis téléchargez ou affichez les QR codes depuis cette adresse.
 
 ## Tests
 
